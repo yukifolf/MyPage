@@ -1,6 +1,6 @@
 ﻿FROM php:8.4-fpm
 
-# Install dependencies
+# Install system dependencies, including Node.js and dos2unix
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpng-dev \
@@ -13,12 +13,15 @@ RUN apt-get update && apt-get install -y \
     unzip \
     git \
     curl \
-    libzip-dev
+    libzip-dev \
+    dos2unix \
+    nodejs \
+    npm
 
 # Clear cache
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install extensions
+# Install PHP extensions
 RUN docker-php-ext-install pdo_mysql zip exif pcntl
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 RUN docker-php-ext-install gd
@@ -29,14 +32,31 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy source code
+# Copy dependency definition files
+COPY composer.json composer.lock ./
+
+# Install Composer dependencies
+RUN composer install --no-interaction --no-scripts
+
+# Copy package manager files
+COPY package.json package-lock.json ./
+
+# Install NPM dependencies
+RUN npm install
+
+# Copy application code
 COPY . .
 
-# Install dependencies
-RUN composer install
+# Copy entrypoint script and fix line endings
+COPY .docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN dos2unix /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
-# Expose port
-EXPOSE 8000
+# Expose ports
+EXPOSE 8000 5173
 
-# Run entrypoint script
+# Set entrypoint
+ENTRYPOINT ["entrypoint.sh"]
+
+# Start PHP server
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
