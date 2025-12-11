@@ -1,26 +1,12 @@
-import { FormEvent, useState } from 'react';
-import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
 import { dashboard } from '@/routes';
-import { X } from 'lucide-react';
+import { type BreadcrumbItem } from '@/types';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Trash2, X } from 'lucide-react';
+import { FormEvent, useState } from 'react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard().url,
-    },
-    {
-        title: 'Projekty',
-        href: '/dashboard/projects',
-    },
-    {
-        title: 'Dodaj projekt',
-        href: '/dashboard/projects/create',
-    },
-];
-
-interface FormData {
+interface Project {
+    id: number;
     title: string;
     subtitle: string;
     description: string;
@@ -30,20 +16,44 @@ interface FormData {
     color: string;
 }
 
-export default function CreateProject() {
-    const { data, setData, post, processing, errors } = useForm<FormData>({
-        title: '',
-        subtitle: '',
-        description: '',
-        highlights: [],
-        tech: [],
-        github: '',
-        color: 'from-blue-500 to-cyan-500',
+interface Props {
+    project?: Project;
+}
+
+export default function CreateProject({ project }: Props) {
+    const isEditing = !!project;
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: 'Dashboard',
+            href: dashboard().url,
+        },
+        {
+            title: 'Projekty',
+            href: '/dashboard/projects',
+        },
+        {
+            title: isEditing ? 'Edytuj projekt' : 'Dodaj projekt',
+            href: isEditing
+                ? `/dashboard/projects/${project.id}/edit`
+                : '/dashboard/projects/create',
+        },
+    ];
+
+    const { data, setData, post, put, processing, errors } = useForm({
+        title: project?.title || '',
+        subtitle: project?.subtitle || '',
+        description: project?.description || '',
+        highlights: project?.highlights || [],
+        tech: project?.tech || [],
+        github: project?.github || '',
+        color: project?.color || 'from-blue-500 to-cyan-500',
     });
 
     const [highlightInput, setHighlightInput] = useState('');
     const [techInput, setTechInput] = useState('');
     const [jsonError, setJsonError] = useState('');
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     const handleImportJSON = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const jsonText = e.target.value;
@@ -106,21 +116,76 @@ export default function CreateProject() {
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        post('/dashboard/projects');
+        if (isEditing) {
+            put(`/dashboard/projects/${project.id}`);
+        } else {
+            post('/dashboard/projects');
+        }
+    };
+
+    const handleDelete = () => {
+        if (isEditing) {
+            router.delete(`/dashboard/projects/${project.id}`, {
+                onSuccess: () => {
+                    router.visit('/dashboard/projects');
+                },
+            });
+        }
     };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dodaj projekt" />
+            <Head title={isEditing ? 'Edytuj projekt' : 'Dodaj projekt'} />
             <div className="flex flex-1 flex-col gap-6 rounded-xl border border-sidebar-border/70 p-6 dark:border-sidebar-border">
-                <div>
-                    <h1 className="font-600 text-2xl text-foreground">
-                        Dodaj nowy projekt
-                    </h1>
-                    <p className="text-sm text-foreground/60">
-                        Wypełnij formularz aby dodać nowy projekt do portfolio
-                    </p>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="font-600 text-2xl text-foreground">
+                            {isEditing
+                                ? 'Edytuj projekt'
+                                : 'Dodaj nowy projekt'}
+                        </h1>
+                        <p className="text-sm text-foreground/60">
+                            {isEditing
+                                ? 'Zaktualizuj informacje o projekcie'
+                                : 'Wypełnij formularz aby dodać nowy projekt do portfolio'}
+                        </p>
+                    </div>
+                    {isEditing && (
+                        <button
+                            type="button"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            className="font-500 flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            Usuń projekt
+                        </button>
+                    )}
                 </div>
+
+                {showDeleteConfirm && (
+                    <div className="rounded-lg border border-red-500 bg-red-500/10 p-4">
+                        <p className="mb-3 text-sm text-foreground">
+                            Czy na pewno chcesz usunąć ten projekt? Tej operacji
+                            nie można cofnąć.
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={handleDelete}
+                                className="font-500 rounded-lg bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600"
+                            >
+                                Tak, usuń
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className="font-500 rounded-lg bg-sidebar px-4 py-2 text-sm text-foreground hover:bg-sidebar/80"
+                            >
+                                Anuluj
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* JSON Import */}
@@ -373,7 +438,13 @@ export default function CreateProject() {
                             disabled={processing}
                             className="font-500 flex-1 rounded-lg bg-primary px-6 py-2.5 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                         >
-                            {processing ? 'Dodawanie...' : 'Dodaj projekt'}
+                            {processing
+                                ? isEditing
+                                    ? 'Zapisywanie...'
+                                    : 'Dodawanie...'
+                                : isEditing
+                                  ? 'Zapisz zmiany'
+                                  : 'Dodaj projekt'}
                         </button>
                     </div>
                 </form>

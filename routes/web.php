@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -7,8 +8,13 @@ use Inertia\Inertia;
 Route::get('/projects', [ProjectsController::class, 'index'])->name('projects.index');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     Route::get('/dashboard/projects/create', [ProjectsController::class, 'create'])->name('projects.create');
     Route::post('/dashboard/projects', [ProjectsController::class, 'store'])->name('projects.store');
+    Route::get('/dashboard/projects/{project}/edit', [ProjectsController::class, 'edit'])->name('projects.edit');
+    Route::put('/dashboard/projects/{project}', [ProjectsController::class, 'update'])->name('projects.update');
+    Route::delete('/dashboard/projects/{project}', [ProjectsController::class, 'destroy'])->name('projects.destroy');
 });
 
 Route::get('/', function () {

@@ -1,8 +1,4 @@
-import {
-    NavigationMenu,
-    NavigationMenuItem,
-    NavigationMenuLink,
-} from '@/components/ui/navigation-menu';
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink } from '@/components/ui/navigation-menu';
 import { type SharedData } from '@/types';
 import type { Project } from '@/types/Project';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -29,11 +25,7 @@ export default function Projects() {
                 <header className="sticky top-0 z-50 border-b border-[#19140035] bg-[#FDFDFC]/80 backdrop-blur-sm dark:border-[#3E3E3A] dark:bg-[#0a0a0a]/80">
                     <div className="flex items-center justify-between gap-4 px-6 py-4 lg:px-8">
                         <div className="flex items-center gap-3">
-                            <img
-                                src="logo.svg"
-                                className="h-5 w-auto"
-                                alt="Logo"
-                            />
+                            <span className="font-600 text-xl">👨‍💻</span>
                             <NavigationMenu className="hidden list-none items-center gap-6 md:flex">
                                 <NavigationMenuItem>
                                     <NavigationMenuLink asChild>
