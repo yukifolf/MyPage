@@ -5,11 +5,13 @@
       dockerfile: .docker/Dockerfile
     ports:
       - "8000:8000"
-      - "5173:5173"
+      - "5174:5174"
     volumes:
       - .:/var/www/html
-      - vendor:/var/www/html/vendor
-      - nodemodules:/var/www/html/node_modules
+#      - vendor:/var/www/html/vendor
+#      - nodemodules:/var/www/html/node_modules
+    command: >
+        sh -c "composer install && npm install && php artisan serve --host=0.0.0.0 --port=8000"
     depends_on:
       - db
       - redis
@@ -17,7 +19,7 @@
       - .env
 
   db:
-    image: mariadb:10.5
+    image: mariadb:latest
     ports:
       - "3306:3306"
     environment:
