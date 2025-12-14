@@ -1,8 +1,12 @@
-import { NavigationMenu, NavigationMenuItem, NavigationMenuLink } from '@/components/ui/navigation-menu';
+import {
+    NavigationMenu,
+    NavigationMenuItem,
+    NavigationMenuLink,
+} from '@/components/ui/navigation-menu';
 import { type SharedData } from '@/types';
 import type { Project } from '@/types/Project';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, ExternalLink, Github } from 'lucide-react';
+import { ArrowRight, Github } from 'lucide-react';
 
 interface ProjectsProps {
     projects: Project[];
@@ -175,10 +179,6 @@ export default function Projects() {
                                                 <Github className="h-4 w-4" />
                                                 Zobacz kod
                                             </a>
-                                            <button className="font-500 inline-flex items-center justify-center gap-2 rounded-sm border border-[#19140035] px-6 py-2.5 text-sm text-[#1b1b18] hover:border-[#1915014a] hover:bg-[#f5f5f2] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b] dark:hover:bg-[#262625]">
-                                                <ExternalLink className="h-4 w-4" />
-                                                Więcej informacji
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -193,7 +193,7 @@ export default function Projects() {
                                 Interesują Cię moje umiejętności?
                             </h2>
                             <p className="mb-8 text-lg text-[#1b1b18]/70 dark:text-[#EDEDEC]/70">
-                                Zapraszam do dyskusji o Twoim projekcie.
+                                Zapraszam do rozmowy o Twoim projekcie.
                             </p>
                             <Link
                                 href="/about"

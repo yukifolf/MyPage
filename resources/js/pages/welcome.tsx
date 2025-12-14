@@ -1,12 +1,12 @@
-import { dashboard, login } from '@/routes';
-import { type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import {
     NavigationMenu,
     NavigationMenuItem,
     NavigationMenuLink,
 } from '@/components/ui/navigation-menu';
+import { dashboard, login } from '@/routes';
+import { type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     Code2,
@@ -53,7 +53,7 @@ export default function Welcome() {
         },
         {
             category: 'DevOps & Admin',
-            items: ['Docker', 'Linux', 'Nginx', 'Git'],
+            items: ['Docker', 'Linux', 'Windows', 'MacOS', 'Nginx', 'Git'],
         },
         {
             category: 'Sieci',

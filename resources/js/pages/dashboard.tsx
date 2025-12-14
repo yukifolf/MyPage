@@ -1,6 +1,6 @@
 import { AddProjectCard } from '@/components/ui/add-project-card';
-import { ProjectCard } from '@/components/ui/project-card';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { ProjectCard } from '@/components/ui/project-card';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
@@ -13,7 +13,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-interface Project {
+interface Projects {
     id: number;
     title: string;
     subtitle: string;
@@ -25,26 +25,16 @@ interface Project {
 }
 
 interface Props {
-    projects?: Project[];
+    projects?: Projects[];
 }
 
 export default function Dashboard({ projects = [] }: Props) {
-    console.log('Projects received:', projects);
-    console.log('Projects type:', typeof projects);
-    console.log('Is array?', Array.isArray(projects));
-    console.log('Length:', projects?.length);
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <div className="grid auto-rows-min gap-4 md:grid-cols-3">
                     <AddProjectCard />
-
-                    {/* Debug output */}
-                    <div className="rounded-xl border p-4">
-                        <pre>{JSON.stringify(projects, null, 2)}</pre>
-                    </div>
 
                     {projects.map((project) => (
                         <ProjectCard key={project.id} project={project} />

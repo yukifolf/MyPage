@@ -14,7 +14,14 @@ export default function About() {
     const skills = {
         backend: ['Node.js', 'PHP (Phalcon)', 'Express.js', 'Nest.js'],
         databases: ['PostgreSQL', 'MySQL', 'MongoDB'],
-        devops: ['Docker', 'Linux (Advanced)', 'Git', 'Nginx'],
+        devops: [
+            'Docker',
+            'Linux (Advanced)',
+            'Windows',
+            'MacOS',
+            'Git',
+            'Nginx',
+        ],
         networking: ['OpenVPN', 'Wireguard', 'TCP/IP', 'VLAN'],
         frontend: ['JavaScript', 'React'],
     };
