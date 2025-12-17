@@ -6,7 +6,6 @@ use App\Models\Projects;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Log;
 
 class ProjectsController extends Controller
 {
@@ -16,16 +15,6 @@ class ProjectsController extends Controller
 
         return Inertia::render('projects', ['projects' => $projects]);
     }
-
-    public function dashboard(): Response
-    {
-        $projects = Projects::all()->toArray();
-
-        Log::info(print_r($projects, true));
-
-        return Inertia::render('dashboard', ['projects' => $projects]);
-    }
-
 
     public function create()
     {
